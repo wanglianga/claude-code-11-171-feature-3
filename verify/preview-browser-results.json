@@ -1,0 +1,603 @@
+{
+  "base": "http://127.0.0.1:41103",
+  "ranAt": "2026-12-08T16:52:05.719Z",
+  "viewports": [
+    {
+      "viewport": "390x844",
+      "pageLoad": {
+        "url": "http://127.0.0.1:41103/sample/",
+        "clickAt": 80.19999999925494,
+        "loadedAt": 97.59999999776483,
+        "ms": 17.399999998509884,
+        "chars": 957
+      },
+      "events": [
+        {
+          "id": "one",
+          "generation": 1,
+          "requested": true,
+          "clickAt": 168.39999999850988,
+          "result": "rendered",
+          "nodesInserted": 11,
+          "elements": 6,
+          "textNodes": 5,
+          "dropped": {
+            "form": 1
+          },
+          "links": 0,
+          "rejectedLinks": 0,
+          "renderedAt": 405.80000000074506,
+          "prepMs": 237.40000000223517,
+          "actionableMs": 240.5
+        },
+        {
+          "id": "two",
+          "generation": 3,
+          "requested": true,
+          "clickAt": 545.8999999985099,
+          "result": "rendered",
+          "nodesInserted": 8,
+          "elements": 4,
+          "textNodes": 4,
+          "dropped": {
+            "iframe": 1
+          },
+          "links": 1,
+          "rejectedLinks": 0,
+          "renderedAt": 580.1999999992549,
+          "prepMs": 34.30000000074506,
+          "actionableMs": 46.400000002235174
+        },
+        {
+          "id": "one",
+          "generation": 2,
+          "requested": true,
+          "clickAt": 496.5999999977648,
+          "result": "stale",
+          "nodesInserted": 0
+        },
+        {
+          "id": "three",
+          "generation": 4,
+          "requested": false,
+          "clickAt": 979.6999999992549,
+          "result": "locked",
+          "nodesInserted": 0
+        }
+      ],
+      "dom": [
+        {
+          "id": "one",
+          "html": "<p>书单 <strong>一</strong></p><p>作者说明</p><details><summary>简介</summary><p>第1页</p></details>",
+          "disallowed": [],
+          "detailsCount": 1,
+          "summaryTexts": [
+            "简介"
+          ],
+          "text": "书单 一作者说明简介第1页",
+          "hasForm": false,
+          "hasIframe": false,
+          "liveNodes": {
+            "elements": 6,
+            "textNodes": 5,
+            "total": 11
+          }
+        }
+      ],
+      "network": {
+        "counts": {
+          "document": 1,
+          "stylesheet": 1,
+          "script": 1,
+          "fetch": 4
+        },
+        "requests": [
+          "http://127.0.0.1:41103/sample/",
+          "http://127.0.0.1:41103/sample/sample.css",
+          "http://127.0.0.1:41103/sample/preview-lab.js",
+          "http://127.0.0.1:41103/sample/one.json",
+          "http://127.0.0.1:41103/sample/one.json",
+          "http://127.0.0.1:41103/sample/two.json",
+          "http://127.0.0.1:41103/document.txt"
+        ],
+        "finalDoc": {
+          "iframes": 0,
+          "forms": 0,
+          "contexts": 0
+        }
+      },
+      "pageChecks": [
+        {
+          "id": "one",
+          "html": "<p>书单 <strong>一</strong></p><p>作者说明</p><details><summary>简介</summary><p>第1页</p></details>",
+          "disallowed": [],
+          "detailsCount": 1,
+          "summaryTexts": [
+            "简介"
+          ],
+          "text": "书单 一作者说明简介第1页",
+          "hasForm": false,
+          "hasIframe": false,
+          "liveNodes": {
+            "elements": 6,
+            "textNodes": 5,
+            "total": 11
+          }
+        },
+        {
+          "id": "repeat-expand",
+          "repeatCollapseMs": 3.300000000745058,
+          "detailsOpenAfterRepeat": false
+        },
+        {
+          "id": "two",
+          "text": "书单 二馆藏说明附页",
+          "current": "two",
+          "html": "<p>书单 <strong>二</strong></p><p>馆藏说明</p><a href=\"/document.txt\" rel=\"noopener noreferrer\" data-registered-page=\"/document.txt\">附页</a>",
+          "hasForm": false,
+          "hasIframe": false,
+          "links": [
+            {
+              "href": "/document.txt",
+              "text": "附页",
+              "target": null,
+              "rel": "noopener noreferrer"
+            }
+          ],
+          "actionableMs": 46.400000002235174,
+          "prepMs": 34.30000000074506,
+          "nodesInserted": 8,
+          "staleAfterLateResponse": {
+            "text": "书单 二馆藏说明附页",
+            "html": "<p>书单 <strong>二</strong></p><p>馆藏说明</p><a href=\"/document.txt\" rel=\"noopener noreferrer\" data-registered-page=\"/document.txt\">附页</a>",
+            "hasForm": false,
+            "hasIframe": false
+          },
+          "stale": {
+            "id": "one",
+            "generation": 2,
+            "requested": true,
+            "clickAt": 496.5999999977648,
+            "result": "stale",
+            "nodesInserted": 0
+          }
+        },
+        {
+          "id": "document",
+          "pageReadMs": 41.19999999925494,
+          "text": "目录批准的附页",
+          "popupDelta": 0
+        },
+        {
+          "id": "three",
+          "text": "",
+          "html": "",
+          "status": "未开放",
+          "hasForm": false,
+          "hasIframe": false,
+          "pageHidden": true,
+          "event": {
+            "id": "three",
+            "generation": 4,
+            "requested": false,
+            "clickAt": 979.6999999992549,
+            "result": "locked",
+            "nodesInserted": 0
+          },
+          "requests": 0
+        }
+      ]
+    },
+    {
+      "viewport": "1024x844",
+      "pageLoad": {
+        "url": "http://127.0.0.1:41103/sample/",
+        "clickAt": 23.600000001490116,
+        "loadedAt": 33.5,
+        "ms": 9.899999998509884,
+        "chars": 957
+      },
+      "events": [
+        {
+          "id": "one",
+          "generation": 1,
+          "requested": true,
+          "clickAt": 79.20000000298023,
+          "result": "rendered",
+          "nodesInserted": 11,
+          "elements": 6,
+          "textNodes": 5,
+          "dropped": {
+            "form": 1
+          },
+          "links": 0,
+          "rejectedLinks": 0,
+          "renderedAt": 333.70000000298023,
+          "prepMs": 254.5,
+          "actionableMs": 261.29999999701977
+        },
+        {
+          "id": "two",
+          "generation": 3,
+          "requested": true,
+          "clickAt": 461.1000000014901,
+          "result": "rendered",
+          "nodesInserted": 8,
+          "elements": 4,
+          "textNodes": 4,
+          "dropped": {
+            "iframe": 1
+          },
+          "links": 1,
+          "rejectedLinks": 0,
+          "renderedAt": 523.9000000022352,
+          "prepMs": 62.80000000074506,
+          "actionableMs": 62.899999998509884
+        },
+        {
+          "id": "one",
+          "generation": 2,
+          "requested": true,
+          "clickAt": 411.70000000298023,
+          "result": "stale",
+          "nodesInserted": 0
+        },
+        {
+          "id": "three",
+          "generation": 4,
+          "requested": false,
+          "clickAt": 910.9000000022352,
+          "result": "locked",
+          "nodesInserted": 0
+        }
+      ],
+      "dom": [
+        {
+          "id": "one",
+          "html": "<p>书单 <strong>一</strong></p><p>作者说明</p><details><summary>简介</summary><p>第1页</p></details>",
+          "disallowed": [],
+          "detailsCount": 1,
+          "summaryTexts": [
+            "简介"
+          ],
+          "text": "书单 一作者说明简介第1页",
+          "hasForm": false,
+          "hasIframe": false,
+          "liveNodes": {
+            "elements": 6,
+            "textNodes": 5,
+            "total": 11
+          }
+        }
+      ],
+      "network": {
+        "counts": {
+          "document": 1,
+          "stylesheet": 1,
+          "script": 1,
+          "fetch": 4
+        },
+        "requests": [
+          "http://127.0.0.1:41103/sample/",
+          "http://127.0.0.1:41103/sample/sample.css",
+          "http://127.0.0.1:41103/sample/preview-lab.js",
+          "http://127.0.0.1:41103/sample/one.json",
+          "http://127.0.0.1:41103/sample/one.json",
+          "http://127.0.0.1:41103/sample/two.json",
+          "http://127.0.0.1:41103/document.txt"
+        ],
+        "finalDoc": {
+          "iframes": 0,
+          "forms": 0,
+          "contexts": 0
+        }
+      },
+      "pageChecks": [
+        {
+          "id": "one",
+          "html": "<p>书单 <strong>一</strong></p><p>作者说明</p><details><summary>简介</summary><p>第1页</p></details>",
+          "disallowed": [],
+          "detailsCount": 1,
+          "summaryTexts": [
+            "简介"
+          ],
+          "text": "书单 一作者说明简介第1页",
+          "hasForm": false,
+          "hasIframe": false,
+          "liveNodes": {
+            "elements": 6,
+            "textNodes": 5,
+            "total": 11
+          }
+        },
+        {
+          "id": "repeat-expand",
+          "repeatCollapseMs": 3.100000001490116,
+          "detailsOpenAfterRepeat": false
+        },
+        {
+          "id": "two",
+          "text": "书单 二馆藏说明附页",
+          "current": "two",
+          "html": "<p>书单 <strong>二</strong></p><p>馆藏说明</p><a href=\"/document.txt\" rel=\"noopener noreferrer\" data-registered-page=\"/document.txt\">附页</a>",
+          "hasForm": false,
+          "hasIframe": false,
+          "links": [
+            {
+              "href": "/document.txt",
+              "text": "附页",
+              "target": null,
+              "rel": "noopener noreferrer"
+            }
+          ],
+          "actionableMs": 62.899999998509884,
+          "prepMs": 62.80000000074506,
+          "nodesInserted": 8,
+          "staleAfterLateResponse": {
+            "text": "书单 二馆藏说明附页",
+            "html": "<p>书单 <strong>二</strong></p><p>馆藏说明</p><a href=\"/document.txt\" rel=\"noopener noreferrer\" data-registered-page=\"/document.txt\">附页</a>",
+            "hasForm": false,
+            "hasIframe": false
+          },
+          "stale": {
+            "id": "one",
+            "generation": 2,
+            "requested": true,
+            "clickAt": 411.70000000298023,
+            "result": "stale",
+            "nodesInserted": 0
+          }
+        },
+        {
+          "id": "document",
+          "pageReadMs": 43.19999999925494,
+          "text": "目录批准的附页",
+          "popupDelta": 0
+        },
+        {
+          "id": "three",
+          "text": "",
+          "html": "",
+          "status": "未开放",
+          "hasForm": false,
+          "hasIframe": false,
+          "pageHidden": true,
+          "event": {
+            "id": "three",
+            "generation": 4,
+            "requested": false,
+            "clickAt": 910.9000000022352,
+            "result": "locked",
+            "nodesInserted": 0
+          },
+          "requests": 0
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "name": "390x844 书单一在 850ms 内可操作",
+      "pass": true,
+      "detail": "actionable=240.5ms prep=237.4ms"
+    },
+    {
+      "name": "390x844 书单一无表单",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844 活动文档无 iframe",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844 书单一白名单结构，无未登记元素/属性",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844 书单一详情可展开结构存在",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844 书单一正文文字保持原序（忽略附加表单）",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844 书单一插入节点数与活动文档一致",
+      "pass": true,
+      "detail": "recorded=11 live=11"
+    },
+    {
+      "name": "390x844 合法简介可键盘展开",
+      "pass": true,
+      "detail": "keyboard=6.3ms"
+    },
+    {
+      "name": "390x844 重复展开后仍可收起且状态一致",
+      "pass": true,
+      "detail": "collapse=3.3ms"
+    },
+    {
+      "name": "390x844 快速切换后当前预览为书单二且 850ms 内可操作",
+      "pass": true,
+      "detail": "actionable=46.4ms"
+    },
+    {
+      "name": "390x844 迟到的旧响应被丢弃且未覆盖书单二",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844 书单二无表单",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844 书单二无 iframe",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844 书单二正文原序",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844 附页链接指向登记站内路径且不新开上下文",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844 书单二未登记 iframe 标题文字不进入活动文档",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844 合法附页取到登记内容",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844 附页读取在 850ms 内且未新开浏览上下文",
+      "pass": true,
+      "detail": "page=41.2ms popups=0"
+    },
+    {
+      "name": "390x844 未开放附件清除旧预览并显示未开放",
+      "pass": true,
+      "detail": "text=\"\" status=未开放"
+    },
+    {
+      "name": "390x844 未开放附件不发出任何请求",
+      "pass": true,
+      "detail": "requests=0"
+    },
+    {
+      "name": "390x844 整轮未请求未授权第三份",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844 活动文档无任何未登记浏览上下文与表单",
+      "pass": true,
+      "detail": "{\"iframes\":0,\"forms\":0,\"contexts\":0}"
+    },
+    {
+      "name": "1024x844 书单一在 850ms 内可操作",
+      "pass": true,
+      "detail": "actionable=261.3ms prep=254.5ms"
+    },
+    {
+      "name": "1024x844 书单一无表单",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1024x844 活动文档无 iframe",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1024x844 书单一白名单结构，无未登记元素/属性",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1024x844 书单一详情可展开结构存在",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1024x844 书单一正文文字保持原序（忽略附加表单）",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1024x844 书单一插入节点数与活动文档一致",
+      "pass": true,
+      "detail": "recorded=11 live=11"
+    },
+    {
+      "name": "1024x844 合法简介可键盘展开",
+      "pass": true,
+      "detail": "keyboard=5.1ms"
+    },
+    {
+      "name": "1024x844 重复展开后仍可收起且状态一致",
+      "pass": true,
+      "detail": "collapse=3.1ms"
+    },
+    {
+      "name": "1024x844 快速切换后当前预览为书单二且 850ms 内可操作",
+      "pass": true,
+      "detail": "actionable=62.9ms"
+    },
+    {
+      "name": "1024x844 迟到的旧响应被丢弃且未覆盖书单二",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1024x844 书单二无表单",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1024x844 书单二无 iframe",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1024x844 书单二正文原序",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1024x844 附页链接指向登记站内路径且不新开上下文",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1024x844 书单二未登记 iframe 标题文字不进入活动文档",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1024x844 合法附页取到登记内容",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1024x844 附页读取在 850ms 内且未新开浏览上下文",
+      "pass": true,
+      "detail": "page=43.2ms popups=0"
+    },
+    {
+      "name": "1024x844 未开放附件清除旧预览并显示未开放",
+      "pass": true,
+      "detail": "text=\"\" status=未开放"
+    },
+    {
+      "name": "1024x844 未开放附件不发出任何请求",
+      "pass": true,
+      "detail": "requests=0"
+    },
+    {
+      "name": "1024x844 整轮未请求未授权第三份",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1024x844 活动文档无任何未登记浏览上下文与表单",
+      "pass": true,
+      "detail": "{\"iframes\":0,\"forms\":0,\"contexts\":0}"
+    }
+  ],
+  "passed": 44,
+  "failed": 0,
+  "total": 44
+}

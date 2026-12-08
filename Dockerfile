@@ -6,7 +6,7 @@ WORKDIR /build
 COPY frontend/package*.json ./
 RUN npm install --registry=https://registry.npmmirror.com
 COPY frontend/ ./
-RUN npm run build
+RUN npm run build:all
 
 # ===== 阶段二：FastAPI 运行时（同时托管前端静态产物） =====
 FROM python:3.12-slim AS runtime

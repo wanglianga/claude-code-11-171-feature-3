@@ -6,7 +6,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 
 from .database import Base, engine
-from .routers import communities, posts, moderation, misc
+from .routers import communities, posts, moderation, misc, messages
 
 Base.metadata.create_all(bind=engine)
 
@@ -18,15 +18,19 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
+    # 只放行本站自身来源；不再用通配来源放开凭证型接口
+    allow_origins=["http://localhost:8000", "http://127.0.0.1:8000",
+                   "http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_methods=["GET", "POST"],
+    allow_headers=["Authorization", "Content-Type"],
 )
 
 app.include_router(communities.router, prefix="/api", tags=["社区与成员"])
 app.include_router(posts.router, prefix="/api", tags=["共享稿与审核"])
 app.include_router(moderation.router, prefix="/api", tags=["回复与举报"])
 app.include_router(misc.router, prefix="/api", tags=["搜索/通知/审计"])
+app.include_router(messages.router, prefix="/api", tags=["私信附件"])
+app.include_router(messages.pages_router, prefix="/attachments", tags=["附件附页"])
 
 
 @app.exception_handler(Exception)
@@ -47,4 +51,9 @@ if os.path.isdir(_static_dir):
         index = os.path.join(_static_dir, "index.html")
         if full_path.startswith("api/"):
             return JSONResponse(status_code=404, content={"detail": "not found"})
+        # 受控样本与附件附页：存在真实文件时直接返回，不落入 SPA 回退
+        candidate = os.path.join(_static_dir, full_path)
+        if (full_path.startswith("sample/") or full_path.startswith("attachments/")) \
+                and os.path.isfile(candidate) and ".." not in full_path:
+            return FileResponse(candidate)
         return FileResponse(index)

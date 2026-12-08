@@ -2,6 +2,7 @@
 import type {
   Community, MemberRow, PostDetail, ShareView, Reply, ReviewItem, Report,
   Notification, SearchHit, AuditEvent, ReadEvent, User,
+  MyMessage, AttachmentManifest, AttachmentDocumentPayload,
 } from './types'
 
 const TOKEN_KEY = 'cs_token'
@@ -41,9 +42,20 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   return data as T
 }
 
+async function requestText(path: string): Promise<string> {
+  const headers: Record<string, string> = {}
+  const token = getToken()
+  if (token) headers.Authorization = `Bearer ${token}`
+  const res = await fetch(path, { headers })
+  const text = await res.text()
+  if (!res.ok) throw new ApiError(res.status, `附页请求失败（${res.status}）`)
+  return text
+}
+
 export const api = {
   get: <T,>(p: string) => request<T>('GET', p),
   post: <T,>(p: string, b?: unknown) => request<T>('POST', p, b ?? {}),
+  getText: (p: string) => requestText(p),
 }
 
 // ---- 具名接口 ----
@@ -105,4 +117,14 @@ export const endpoints = {
   markAllRead: () => api.post('/api/notifications/read-all'),
   readEvents: () => api.get<ReadEvent[]>('/api/read-events'),
   globalAudit: () => api.get<AuditEvent[]>('/api/audit'),
+
+  myMessages: () => api.get<MyMessage[]>('/api/messages'),
+  attachmentManifest: (messageId: number) =>
+    api.get<AttachmentManifest>(`/api/messages/${messageId}/attachments/manifest`),
+  attachmentDocument: (messageId: number, attachmentId: string | number) =>
+    api.get<AttachmentDocumentPayload>(`/api/messages/${messageId}/attachments/${attachmentId}`),
+  decideAttachment: (attachmentId: number, approve: boolean, reason?: string) =>
+    api.post<{ attachment_id: number; status: string }>(
+      `/api/message-attachments/${attachmentId}/decision`, { approve, reason }),
+  attachmentPage: (path: string) => api.getText(path),
 }

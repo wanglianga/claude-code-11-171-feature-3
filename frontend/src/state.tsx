@@ -102,6 +102,8 @@ export type Route =
   | { name: 'search' }
   | { name: 'notifications' }
   | { name: 'read-events' }
+  | { name: 'messages' }
+  | { name: 'message'; id: number }
   | { name: 'audit' }
 
 const RouterCtx = createContext<{ route: Route; go: (r: Route) => void }>(null as unknown as never)

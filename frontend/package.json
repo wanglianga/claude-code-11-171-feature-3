@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "build:sample": "esbuild --version >/dev/null && node build-sample.mjs && tsc -p tsconfig.sample.json",
+    "build:all": "npm run build:sample && npm run build"
   },
   "dependencies": {
     "react": "^18.3.1",

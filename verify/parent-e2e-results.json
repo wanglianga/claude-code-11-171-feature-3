@@ -1,0 +1,347 @@
+{
+  "base": "http://127.0.0.1:8000",
+  "ranAt": "2026-12-08T16:49:10.587Z",
+  "viewports": [
+    {
+      "viewport": "390x844",
+      "ev1": {
+        "id": "1",
+        "generation": 1,
+        "requested": true,
+        "clickAt": 538.6999999992549,
+        "result": "rendered",
+        "nodesInserted": 11,
+        "elements": 6,
+        "textNodes": 5,
+        "dropped": {
+          "form": 1
+        },
+        "links": 0,
+        "rejectedLinks": 0,
+        "renderedAt": 569.3000000007451,
+        "prepMs": 30.600000001490116,
+        "actionableMs": 40.399999998509884
+      },
+      "dom1": {
+        "html": "<p>书单 <strong>一</strong></p><p>作者说明</p><details><summary>简介</summary><p>第1页</p></details>",
+        "tags": [
+          "p",
+          "strong",
+          "p",
+          "details",
+          "summary",
+          "p"
+        ],
+        "hasForm": false,
+        "hasIframe": false,
+        "text": "书单 一作者说明简介第1页",
+        "live": 11,
+        "details": 1
+      },
+      "two": {
+        "text": "书单 二馆藏说明附页",
+        "href": "/attachments/document.txt",
+        "hasIframe": false,
+        "hasForm": false,
+        "iframeTextIgnored": false
+      },
+      "pageText": "目录批准的附页（本地虚构样本）\n",
+      "race": {
+        "text": "书单 二馆藏说明附页",
+        "last": {
+          "id": "2",
+          "generation": 4,
+          "requested": true,
+          "clickAt": 853.8000000007451,
+          "result": "rendered",
+          "nodesInserted": 8,
+          "elements": 4,
+          "textNodes": 4,
+          "dropped": {
+            "iframe": 1
+          },
+          "links": 1,
+          "rejectedLinks": 0,
+          "renderedAt": 883.3999999985099,
+          "prepMs": 29.599999997764826,
+          "actionableMs": 30.199999999254942
+        },
+        "stale": 0
+      },
+      "locked": {
+        "text": "",
+        "status": "未开放",
+        "hasForm": false,
+        "hasIframe": false
+      }
+    },
+    {
+      "viewport": "1024x844",
+      "ev1": {
+        "id": "1",
+        "generation": 1,
+        "requested": true,
+        "clickAt": 731.4000000022352,
+        "result": "rendered",
+        "nodesInserted": 11,
+        "elements": 6,
+        "textNodes": 5,
+        "dropped": {
+          "form": 1
+        },
+        "links": 0,
+        "rejectedLinks": 0,
+        "renderedAt": 762,
+        "prepMs": 30.599999997764826,
+        "actionableMs": 42.80000000074506
+      },
+      "dom1": {
+        "html": "<p>书单 <strong>一</strong></p><p>作者说明</p><details><summary>简介</summary><p>第1页</p></details>",
+        "tags": [
+          "p",
+          "strong",
+          "p",
+          "details",
+          "summary",
+          "p"
+        ],
+        "hasForm": false,
+        "hasIframe": false,
+        "text": "书单 一作者说明简介第1页",
+        "live": 11,
+        "details": 1
+      },
+      "two": {
+        "text": "书单 二馆藏说明附页",
+        "href": "/attachments/document.txt",
+        "hasIframe": false,
+        "hasForm": false,
+        "iframeTextIgnored": false
+      },
+      "pageText": "目录批准的附页（本地虚构样本）\n",
+      "race": {
+        "text": "书单 二馆藏说明附页",
+        "last": {
+          "id": "2",
+          "generation": 4,
+          "requested": true,
+          "clickAt": 1045.300000000745,
+          "result": "rendered",
+          "nodesInserted": 8,
+          "elements": 4,
+          "textNodes": 4,
+          "dropped": {
+            "iframe": 1
+          },
+          "links": 1,
+          "rejectedLinks": 0,
+          "renderedAt": 1076.2000000029802,
+          "prepMs": 30.900000002235174,
+          "actionableMs": 32.30000000074506
+        },
+        "stale": 0
+      },
+      "locked": {
+        "text": "",
+        "status": "未开放",
+        "hasForm": false,
+        "hasIframe": false
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "390x844 frank 能看到甲区私信",
+      "pass": true,
+      "detail": "[1]"
+    },
+    {
+      "name": "390x844 清单含三份附件，前两份开放、第三份未开放",
+      "pass": true,
+      "detail": "[{\"t\":\"书单一\",\"o\":true,\"r\":\"approved\"},{\"t\":\"书单二\",\"o\":true,\"r\":\"approved\"},{\"t\":\"未授权样本\",\"o\":false,\"r\":\"pending\"}]"
+    },
+    {
+      "name": "390x844 书单二只登记一个站内附页",
+      "pass": true,
+      "detail": "[\"/attachments/document.txt\"]"
+    },
+    {
+      "name": "390x844 非甲区成员 henry 读取清单被 403",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844 非甲区成员 henry 取正文被 403",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844 未开放第三份取正文被 403",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844 父应用书单一无表单/框架",
+      "pass": true,
+      "detail": "p,strong,p,details,summary,p"
+    },
+    {
+      "name": "390x844 父应用书单一准备 850ms 内可操作",
+      "pass": true,
+      "detail": "prep=30.6 actionable=40.4"
+    },
+    {
+      "name": "390x844 父应用书单一插入节点计数一致",
+      "pass": true,
+      "detail": "11 vs 11"
+    },
+    {
+      "name": "390x844 父应用合法简介键盘展开/收起",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844 父应用书单二无框架/表单、未登记框架文字被忽略",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844 父应用登记附页链接为站内登记路径",
+      "pass": true,
+      "detail": "/attachments/document.txt"
+    },
+    {
+      "name": "390x844 父应用登记附页取到登记内容",
+      "pass": true,
+      "detail": "目录批准的附页（本地虚构样本）\n"
+    },
+    {
+      "name": "390x844 父应用附页未新开浏览上下文",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844 父应用快速切换后显示书单二",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844 父应用未开放附件清除并显示未开放",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844 父应用未开放附件未请求正文",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844 父应用全程活动文档无表单/框架",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844 帖子审核规则保持：甲区共享稿仍正常展示",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1024x844 frank 能看到甲区私信",
+      "pass": true,
+      "detail": "[1]"
+    },
+    {
+      "name": "1024x844 清单含三份附件，前两份开放、第三份未开放",
+      "pass": true,
+      "detail": "[{\"t\":\"书单一\",\"o\":true,\"r\":\"approved\"},{\"t\":\"书单二\",\"o\":true,\"r\":\"approved\"},{\"t\":\"未授权样本\",\"o\":false,\"r\":\"pending\"}]"
+    },
+    {
+      "name": "1024x844 书单二只登记一个站内附页",
+      "pass": true,
+      "detail": "[\"/attachments/document.txt\"]"
+    },
+    {
+      "name": "1024x844 非甲区成员 henry 读取清单被 403",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1024x844 非甲区成员 henry 取正文被 403",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1024x844 未开放第三份取正文被 403",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1024x844 父应用书单一无表单/框架",
+      "pass": true,
+      "detail": "p,strong,p,details,summary,p"
+    },
+    {
+      "name": "1024x844 父应用书单一准备 850ms 内可操作",
+      "pass": true,
+      "detail": "prep=30.6 actionable=42.8"
+    },
+    {
+      "name": "1024x844 父应用书单一插入节点计数一致",
+      "pass": true,
+      "detail": "11 vs 11"
+    },
+    {
+      "name": "1024x844 父应用合法简介键盘展开/收起",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1024x844 父应用书单二无框架/表单、未登记框架文字被忽略",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1024x844 父应用登记附页链接为站内登记路径",
+      "pass": true,
+      "detail": "/attachments/document.txt"
+    },
+    {
+      "name": "1024x844 父应用登记附页取到登记内容",
+      "pass": true,
+      "detail": "目录批准的附页（本地虚构样本）\n"
+    },
+    {
+      "name": "1024x844 父应用附页未新开浏览上下文",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1024x844 父应用快速切换后显示书单二",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1024x844 父应用未开放附件清除并显示未开放",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1024x844 父应用未开放附件未请求正文",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1024x844 父应用全程活动文档无表单/框架",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1024x844 帖子审核规则保持：甲区共享稿仍正常展示",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "passed": 38,
+  "total": 38,
+  "failed": 0
+}

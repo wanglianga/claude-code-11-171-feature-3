@@ -158,6 +158,44 @@ def build():
         m.Share.post_id == own_post.id, m.Share.community_id == jia.id))
     svc.review_item(db, karen, svc.latest_pending_item(db, sh_own).id, True, "非本人帖，批准", day)
 
+    # ---- 虚构私信：在甲区上下文中，alice 向 frank 发送两份书单附件 ----
+    # 书单一：段落/加粗/可展开简介，外加样本中本应忽略的附加表单；
+    # 书单二：段落/加粗/说明 + 一份登记站内附页 + 未登记的内嵌框架；
+    # 附页路径由本次附件清单在创建时声明（services 会做目录/上溯校验）。
+    book_one_html = (
+        "<p>书单 <strong>一</strong></p>"
+        "<p>作者说明</p>"
+        "<details><summary>简介</summary><p>第1页</p></details>"
+        "<form><label>外部表单</label><button disabled>样例</button></form>"
+    )
+    book_two_html = (
+        "<p>书单 <strong>二</strong></p>"
+        "<p>馆藏说明</p>"
+        "<a href='/attachments/document.txt' target='_blank'>附页</a>"
+        "<iframe title='保留字样'></iframe>"
+    )
+    message = svc.create_private_message(
+        db, alice, "frank",
+        "甲区十二月书单（私信附件）",
+        "两份本地虚构书单，请在甲区成员身份有效期内查看；附页仅限本次清单登记路径。",
+        jia.id,
+        [
+            {"title": "书单一", "is_open": True, "body_html": book_one_html, "registered_pages": []},
+            {"title": "书单二", "is_open": True, "body_html": book_two_html,
+             "registered_pages": ["/attachments/document.txt"]},
+            {"title": "未授权样本", "is_open": False, "body_html": "<p>未允许的第3号</p>",
+             "registered_pages": []},
+        ],
+        day,
+    )
+    # 基线：甲区审核已批准前两份（第三份清单声明不开放，保持待审也不可打开）
+    for att in db.scalars(select(m.MessageAttachment).where(
+            m.MessageAttachment.message_id == message.id)).all():
+        if att.is_open:
+            review = db.scalar(select(m.AttachmentReview).where(
+                m.AttachmentReview.attachment_id == att.id))
+            svc.attachment_review(db, mod_jia, att.id, True,
+                                  "本地虚构书单，符合甲区规则", day)
     db.commit()
 
     # 普通成员在第 1 日实际读取 v1（留下读取记录，供更正影响追查）
@@ -171,6 +209,7 @@ def build():
     print(f"主共享稿 id={post.id}，社区分享：甲 share={share_jia.id} / "
           f"乙 share={share_yi.id} / 丙 share={share_bing.id}")
     print(f"丁区私密分享 share={share_ding.id}；拼车稿 id={post2.id}；版务帖 id={own_post.id}")
+    print(f"私信 id={message.id}（甲区上下文，alice→frank）：附件已按甲区审核登记")
     db.close()
 
 

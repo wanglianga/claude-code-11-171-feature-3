@@ -256,3 +256,57 @@ class ReadEvent(Base):
     share_id: Mapped[int] = mapped_column(ForeignKey("shares.id"), index=True)
     version_id: Mapped[Optional[int]] = mapped_column(ForeignKey("post_versions.id"), nullable=True)
     day: Mapped[int] = mapped_column(Integer)
+
+
+PDF_ATTACHMENT_OPEN = "open"
+PDF_ATTACHMENT_REVOKED = "revoked"
+
+
+class PrivateMessage(Base):
+    """虚构私信（仅演示私信附件资格判定，无真实人际通道）。
+
+    发送者必须与每个收件人共享至少一个已批准社区；否则不建立私信。
+    """
+    __tablename__ = "private_messages"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    sender_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    subject: Mapped[str] = mapped_column(String(256))
+    body: Mapped[str] = mapped_column(Text, default="")
+    created_day: Mapped[int] = mapped_column(Integer)
+    # 最重要的资格判断：收件人打开附件时必须仍然拥有这些社区中至少一个的已批准资格
+    context_community_id: Mapped[int] = mapped_column(ForeignKey("communities.id"))
+
+    recipient_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+
+
+class MessageAttachment(Base):
+    """私信附件：清单声明的本地虚构附件正文与登记站内附页。
+
+    正文只作为数据存储，打开时由浏览器端按白名单重建，从不拼进活动文档。
+    """
+    __tablename__ = "message_attachments"
+    __table_args__ = (UniqueConstraint("message_id", "ordinal", name="uq_attachment_ordinal"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    message_id: Mapped[int] = mapped_column(ForeignKey("private_messages.id"), index=True)
+    ordinal: Mapped[int] = mapped_column(Integer)
+    title: Mapped[str] = mapped_column(String(128))
+    # 附件清单是否声明开放；未开放的附件不得被请求
+    is_open: Mapped[bool] = mapped_column(Boolean, default=True)
+    status: Mapped[str] = mapped_column(String(16), default=PDF_ATTACHMENT_OPEN)
+    # 白名单声明式正文（段落/加粗/简介/附页链接），由预览内核逐节点重建
+    body_html: Mapped[str] = mapped_column(Text, default="")
+    # 本次附件清单声明的登记站内路径（JSON 数组）；路径必须在登记目录内
+    registered_pages_json: Mapped[str] = mapped_column(Text, default="[]")
+
+
+class AttachmentReview(Base):
+    """附件内附页的逐区审核：沿用帖子先审后公开规则，只影响该附件能否被本区成员打开。"""
+    __tablename__ = "attachment_reviews"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    attachment_id: Mapped[int] = mapped_column(ForeignKey("message_attachments.id"), index=True)
+    community_id: Mapped[int] = mapped_column(ForeignKey("communities.id"), index=True)
+    status: Mapped[str] = mapped_column(String(16), default=REVIEW_PENDING, index=True)
+    submitted_day: Mapped[int] = mapped_column(Integer)
+    decided_day: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    decided_by_id: Mapped[Optional[int]] = mapped_column(ForeignKey("users.id"), nullable=True)
+    reason: Mapped[Optional[str]] = mapped_column(Text, nullable=True)

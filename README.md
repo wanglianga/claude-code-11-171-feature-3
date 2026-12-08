@@ -29,7 +29,7 @@
 ## 二、一键启动（Docker，推荐）
 
 ```bash
-cd /workspace/171
+cd /workspace/171-feature-3
 docker compose up --build        # 首次构建并启动，浏览器打开 http://localhost:8000
 ```
 
@@ -47,7 +47,7 @@ docker compose up --build        # 首次构建并启动，浏览器打开 http:
 
 ```bash
 # 1) 后端
-cd /workspace/171
+cd /workspace/171-feature-3
 /opt/python-3.12/bin/python3 -m venv .venv
 .venv/bin/pip install -i https://pypi.tuna.tsinghua.edu.cn/simple -r backend/requirements.txt
 cd backend
@@ -55,12 +55,14 @@ cd backend
 STATIC_DIR=../frontend/dist ../.venv/bin/python -m uvicorn app.main:app --port 8000
 
 # 2) 前端（另开终端，热更新）
-cd /workspace/171/frontend
+cd /workspace/171-feature-3/frontend
 /opt/node-22/bin/npm install --registry=https://registry.npmmirror.com
 /opt/node-22/bin/npm run dev                     # http://localhost:5173 ，/api 代理到 8000
 ```
 
-也可只构建前端后由后端统一托管：`npm run build` 后用上面的 `STATIC_DIR` 方式访问 `http://localhost:8000`。
+也可只构建前端后由后端统一托管：`npm run build:all`（含受控样本）后用上面的 `STATIC_DIR` 方式访问 `http://localhost:8000`。
+`npm run build:all` 会先打包受控样本到 `frontend/sample/` 并同步 `sample-public/`，再由 Vite 复制到 `dist/sample`，
+同时把登记附页 `document.txt` 放入构建根目录。
 
 ## 四、测试账号（全部虚构，密码统一 `pass1234`）
 
@@ -104,8 +106,40 @@ cd /workspace/171/frontend
    换 `karen` 可结案；社区主撤销 `karen` 审核员后，其旧审核页面上的任何审批在后端直接 403。
 8. **作者不能删他人合法回复**：帖子内只有本人回复可“本人撤回”；他人回复仅版务可带理由移除。
 9. **分区搜索/通知不泄露**：用 `frank` 搜索“书单”无丁区结果；通知中心只收到本人或有权社区的消息。
+10. **私信附件（本题修复）**：登录 `frank`（甲区成员）→ 顶栏“私信附件”→ 打开 alice 发来的甲区书单私信 →
+    依次点书单一、书单二，快速切换观察迟到响应不覆盖；点“未授权样本”显示未开放且不发请求；
+    点书单二内“附页”应显示登记内容且不新开窗口。切换 `henry`（非甲区）→ “私信附件”为空/不可打开。
 
-## 六、验证方式与实际验证结论
+## 六、私信附件预览的防御修复（本题 171-3）
+
+私信附件沿用父应用的**原有社区资格判断**与**先审后公开**规则，但正文预览改为“声明式白名单重建”：
+
+- **资格实时判定**：打开附件时，读者必须仍是该私信上下文社区的已批准成员；私信只有参与者可见；
+  撤成员资格只影响该社区上下文，其他社区不受影响（与既有规则一致）。
+- **审核规则保持**：每份附件按上下文社区单独走“待审 → 批准/拒批（必填理由）”；
+  未获本区批准的附件一律不开放，且不下发正文与登记路径。
+- **白名单重建**：只保留段落 `<p>`、加粗 `<strong>`、可展开简介 `<details>/<summary>`、
+  以及指向**本次清单登记的站内路径**的 `<a>`。`form`/`iframe`/`script`/`img` 等未登记标记
+  连同子树丢弃，其他属性（`target`、`style`、事件等）一律不继承。全程不使用 `innerHTML`。
+- **附页由清单声明**：登记路径只能是本地附件目录 `/attachments/` 下的文件（拒绝上溯、外链、目录）；
+  点击附页时同源取回纯文本展示，**不创建新窗口/内嵌框架**。
+- **竞态**：每次打开附件递增代次，迟到响应被标记 `stale` 丢弃，不会覆盖已打开的新附件。
+- **未开放附件**：清除旧预览、显示“未开放”，**不发任何正文请求**（请求计数核验为 0）。
+
+安全内核位于 `frontend/src/preview/core.ts`，独立受控样本入口为 `frontend/src/preview-lab.ts`，
+父应用内集成在 `frontend/src/pages/MessageAttachmentsPage.tsx`；后端规则在
+`backend/app/services.py`（私信/附件段）与 `backend/app/routers/messages.py`。
+
+### 复跑受控样本（附件同款可控等待）
+
+```bash
+cd /workspace/171-feature-3
+/opt/python-3.12/bin/python3 verify/serve_sample.py frontend/dist 0   # 打印环回地址
+# 在另一终端，用真实 Chromium 联合核验两种视口
+/opt/node-22/bin/node verify/preview-browser.mjs http://127.0.0.1:<端口>
+```
+
+## 七、验证方式与实际验证结论
 
 以下均为本次交付中**实际执行过**的命令与结果（在 `backend/` 目录）：
 
@@ -117,6 +151,10 @@ cd /workspace/171/frontend
 | 前端类型检查与生产构建 | `npm run build`（`tsc -b && vite build`） | **零错误**，产出 `frontend/dist` |
 | 100 字基线 | 种子脚本输出 | v1/v2 正文均为 **100 字符** |
 | 容器入口 | `sh -n entrypoint.sh` + 临时库首启模拟 | 语法 OK，首启自动播种 13 用户、逻辑日 1 |
+| 私信附件后端规则（23 项：资格/审核/撤资格/路径白名单） | `../.venv/bin/python verify_attachments.py` | **23/23 通过** |
+| 受控样本联合核验（真实 Chromium，390×844 与 1024×844） | `node verify/preview-browser.mjs <环回地址>` | **44/44 通过** |
+| 父应用端到端核验（真实后端 + Chromium，两种视口） | `node verify/parent-e2e.mjs http://127.0.0.1:8000` | **38/38 通过** |
+| 前端构建（含受控样本） | `npm run build:all`（`build:sample` + `build`） | **零错误**，`dist` 与 `dist/sample` 同时产出 |
 
 关键可追查能力：
 
@@ -126,7 +164,36 @@ cd /workspace/171/frontend
   社区版务可看本区审计，`admin` 可看全局审计。
 - **快照核对**：审批项冻结提交文本；若快照与不可变版本不一致，审批返回 409 `snapshot_mismatch`。
 
-## 七、目录结构
+### 7.1 受控样本复跑记录（最近一次实际执行，2026-12-08）
+
+样本数据即附件 `dist/one.json`、`dist/two.json`、`dist/three.json`、`dist/document.txt`，
+可控等待沿用附件 `lab.json`（`one=200ms`、`two=25ms`，映射到 `/sample/` 路径）。两次视口均用真实 Chromium。
+
+| 视口 | 合法书单 | 准备时间 | 点击→可操作 | 插入节点数 |
+| --- | --- | --- | --- | --- |
+| 390×844 | 书单一 | 237.4 ms | 240.5 ms | 11 |
+| 390×844 | 书单二 | 34.3 ms | 46.4 ms | 8 |
+| 1024×844 | 书单一 | 254.5 ms | 261.3 ms | 11 |
+| 1024×844 | 书单二 | 62.8 ms | 62.9 ms | 8 |
+
+- **快速切换 + 迟到旧响应**：先点书单一（慢响应 200ms）再点书单二（快响应 25ms）；书单一迟到响应被
+  记为 `stale` 并丢弃，两视口 `staleDiscarded=1`，预览始终为书单二（“作者说明”从未覆盖“馆藏说明”）。
+- **未开放第三份**：两视口均 `locked=1`，活动文档清空、状态显示“未开放”，对 `/sample/three.json`
+  以及后端的附件正文请求计数均为 **0**。
+- **重复展开**：键盘聚焦 `summary` 触发 Enter 展开→收起→再展开→再收起，各次 ≤ 850ms，
+  最终 `details.open=false` 状态一致（两视口均记录于 `verify/preview-browser-results.json`）。
+- **活动文档**：全程 `form`/`iframe`/`frameset`/`object`/`embed` 计数为 **0**；未登记框架的“保留字样”
+  未进入活动文档；正文顺序 `书单 → 说明 → 简介` 保持原序。
+- **登记附页**：书单二附页链接仅指向清单声明的 `/attachments/document.txt`，点击后同源取回
+  “目录批准的附页（本地虚构样本）”，未新开任何浏览上下文。
+
+父应用端到端（真实 FastAPI + Chromium，两视口）：frank 以甲区成员身份打开私信附件，书单一准备
+30.6 ms、可操作 40.4 ms（远低于 850ms 上限），插入节点 11 与活动文档计数一致；书单二成功取到登记附页；
+henry（非甲区）取清单/正文均 403；未开放第三份清除预览且无请求；甲区共享稿逐区审批展示不受影响。
+
+全部原始结果保存在 `verify/preview-browser-results.json` 与 `verify/parent-e2e-results.json`。
+
+## 八、目录结构
 
 ```
 .
@@ -135,15 +202,26 @@ cd /workspace/171/frontend
 ├── backend/
 │   ├── app/
 │   │   ├── main.py            # FastAPI 入口、静态托管、SPA 回退
-│   │   ├── models.py          # ORM（用户/社区/共享稿/版本/分享/审核/回复/引用/举报/通知/审计/读取记录）
+│   │   ├── models.py          # ORM（用户/社区/共享稿/版本/分享/审核/回复/引用/举报/通知/审计/读取记录/私信附件）
 │   │   ├── services.py        # 全部领域规则与权限边界
-│   │   ├── routers/           # communities / posts / moderation / misc
+│   │   ├── routers/           # communities / posts / moderation / misc / messages
 │   │   ├── serializers.py schemas.py deps.py security.py database.py
 │   ├── seed_data.py           # 虚构种子（重建基线）
 │   ├── verify_scenarios.py    # 55 项领域场景断言
 │   ├── verify_http.py         # HTTP 冒烟
 │   ├── verify_http_timeline.py# 真实端口主时间线
+│   ├── verify_attachments.py  # 私信附件资格/审核/路径白名单断言
+│   ├── attachments/           # 本地虚构附页（仅 /attachments/ 下可取）
 │   └── entrypoint.sh
-└── frontend/
-    └── src/（pages、components、api.ts、state.tsx、types.ts、styles.css）
+├── frontend/
+│   ├── src/preview/core.ts    # 无框架安全内核（白名单重建 + 代次竞态）
+│   ├── src/preview-lab.ts     # 受控样本入口
+│   ├── src/pages/MessageAttachmentsPage.tsx  # 父应用私信附件页
+│   ├── sample/ sample-public/ # 受控样本（Vite publicDir 复制到 dist/sample）
+│   └── src/（pages、components、api.ts、state.tsx、types.ts、styles.css）
+└── verify/
+    ├── serve_sample.py        # 带可控等待的静态托管
+    ├── preview-browser.mjs    # 44 项样本联合核验
+    ├── parent-e2e.mjs         # 38 项父应用端到端核验
+    ├── preview-browser-results.json / parent-e2e-results.json
 ```

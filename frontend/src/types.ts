@@ -217,3 +217,44 @@ export interface ReadEvent {
   post_title: string | null
   version_no: number | null
 }
+
+// ---- 私信附件（防御修复：清单声明 + 逐区审核） ----
+export interface AttachmentManifestEntry {
+  id: string
+  title: string
+  open: boolean
+  registeredPages: string[]
+  hint: string | null
+  review_status: 'pending' | 'approved' | 'rejected' | 'cancelled'
+}
+
+export interface AttachmentManifest {
+  message_id: number
+  subject: string
+  context_community_id: number
+  context_community_name: string
+  eligible: boolean
+  all_open: boolean
+  entries: AttachmentManifestEntry[]
+}
+
+export interface MyMessage {
+  id: number
+  subject: string
+  body: string
+  created_day: number
+  from_me: boolean
+  context_community_id: number
+  context_community_name: string
+  eligible: boolean
+  attachment_count: number
+  approved_attachment_count: number
+}
+
+export interface AttachmentDocumentPayload {
+  html: string
+  registered_pages: string[]
+  title: string
+  context_community_id: number
+  context_community_name: string
+}

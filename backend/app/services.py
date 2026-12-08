@@ -218,6 +218,8 @@ def remove_membership(db: Session, actor: m.User, community: m.Community,
               post_id=sh.post_id, share_id=sh.id, details={"reason": reason})
     audit(db, day, "membership.remove", actor.id, community.id,
           details={"target": target.username, "reason": reason})
+    # 供私信附件：只停用“以本社区为上下文”的附件（私信资格随之失效），其他社区不受影响
+    suspend_attachment_reviews_for_membership(db, community, user_id, reason, day)
     notify(db, user_id, "membership_removed",
            f"你在「{community.name}」的成员资格已被撤销。理由：{reason}。"
            f"此处理仅影响本社区，你在其他社区的资格与内容不变。",
@@ -896,3 +898,228 @@ def _snippet(text: str, keyword: str, radius: int = 24) -> str:
     start = max(0, idx - radius)
     end = min(len(text), idx + len(keyword) + radius)
     return ("…" if start else "") + text[start:end] + ("…" if end < len(text) else "")
+
+
+# ---------- 私信附件（沿用成员资格判断与逐区审核规则） ----------
+# 允许领取的附件正文绝对路径前缀：只允许本地虚构附件目录，绝不拼接任意站内路径。
+ALLOWED_ATTACHMENT_DIRS = ("/attachments/",)
+ATTACHMENT_MAX_BYTES = 64 * 1024
+# 附件正文允许的声明式白名单（与前端预览内核一致，仅用于清单自检/测试）
+ATTACHMENT_ALLOWED_TAGS = frozenset({"p", "strong", "details", "summary", "a"})
+
+
+def _sanitize_attachment_path(path: str) -> str:
+    """只接受本站相对、位于附件目录内的登记路径；返回规范化后的 / 前缀路径。"""
+    import posixpath
+    if not isinstance(path, str):
+        raise DomainError("登记附页路径必须是字符串", "invalid_page_path", 400)
+    raw = path.strip()
+    if not raw or "\\" in raw or "\x00" in raw or raw.startswith("//") or "://" in raw:
+        raise DomainError(f"拒绝登记附页路径：{path!r}", "invalid_page_path", 400)
+    # 去掉 query/fragment 只保留路径，逐段规范化并拒绝 ../
+    candidate = raw.split("#", 1)[0].split("?", 1)[0]
+    if ".." in candidate.split("/"):
+        raise DomainError(f"拒绝含上溯段的登记路径：{path!r}", "invalid_page_path", 400)
+    if not candidate.startswith("/"):
+        candidate = "/" + candidate
+    norm = posixpath.normpath(candidate)
+    if not any(norm.startswith(prefix) for prefix in ALLOWED_ATTACHMENT_DIRS):
+        raise DomainError(f"登记附页必须位于附件目录内：{path!r}", "invalid_page_path", 400)
+    if norm.endswith("/"):
+        raise DomainError(f"登记附页不能是目录：{path!r}", "invalid_page_path", 400)
+    return norm
+
+
+def create_private_message(db: Session, sender: m.User, recipient_username: str,
+                           subject: str, body: str, context_community_id: int,
+                           attachments: list[dict], day: int) -> m.PrivateMessage:
+    """建立虚构私信。发送者与收件人必须共享上下文社区的已批准资格。
+
+    attachments: [{title, is_open, body_html, registered_pages: [..]}]
+    """
+    recipient = db.scalar(select(m.User).where(m.User.username == recipient_username))
+    if recipient is None:
+        raise DomainError("收件人不存在", "not_found", 404)
+    community = db.get(m.Community, context_community_id)
+    if community is None:
+        raise DomainError("上下文社区不存在", "not_found", 404)
+    if not is_approved_member(db, community.id, sender.id):
+        raise DomainError(f"你不是「{community.name}」成员，不能在该社区上下文中私信", "forbidden", 403)
+    if not is_approved_member(db, community.id, recipient.id):
+        raise DomainError(f"收件人不是「{community.name}」成员，不能在该社区上下文中私信", "forbidden", 403)
+    if not subject.strip():
+        raise DomainError("私信标题不能为空")
+    if not attachments:
+        raise DomainError("私信至少需要一份附件")
+    if len(attachments) > 4:
+        raise DomainError("一次私信至多四份附件")
+    msg = m.PrivateMessage(
+        sender_id=sender.id, recipient_id=recipient.id,
+        subject=subject.strip(), body=body.strip(), created_day=day,
+        context_community_id=community.id,
+    )
+    db.add(msg)
+    db.flush()
+    import json
+    for ordinal, spec in enumerate(attachments, start=1):
+        pages = spec.get("registered_pages") or []
+        normalized = [_sanitize_attachment_path(p) for p in pages]
+        body_html = spec.get("body_html") or ""
+        if len(body_html.encode("utf-8")) > ATTACHMENT_MAX_BYTES:
+            raise DomainError("附件正文超出大小上限", "attachment_too_large", 413)
+        att = m.MessageAttachment(
+            message_id=msg.id, ordinal=ordinal, title=spec.get("title") or f"附件{ordinal}",
+            is_open=bool(spec.get("is_open", True)), status=m.PDF_ATTACHMENT_OPEN,
+            body_html=body_html, registered_pages_json=json.dumps(normalized, ensure_ascii=False),
+        )
+        db.add(att)
+        db.flush()
+        # 逐区审核：沿用帖子先审后公开，附件在其上下文社区默认待审
+        db.add(m.AttachmentReview(
+            attachment_id=att.id, community_id=community.id,
+            status=m.REVIEW_PENDING, submitted_day=day,
+        ))
+        for mod_id in _moderator_ids(db, community.id):
+            notify(db, mod_id, "attachment_review_new",
+                   f"「{community.name}」私信附件待审：{att.title}（第{day}日提交）",
+                   day, community.id, "message", msg.id)
+    audit(db, day, "message.create", sender.id, community.id,
+          details={"recipient": recipient.username, "attachments": len(attachments)})
+    notify(db, recipient.id, "message_new",
+           f"{sender.display_name} 给你发来私信「{msg.subject}」（{len(attachments)} 份附件，需先经本区审核）",
+           day, community.id, "message", msg.id)
+    return msg
+
+
+def attachment_review(db: Session, actor: m.User, attachment_id: int,
+                      approve: bool, reason: str | None, day: int) -> m.AttachmentReview:
+    """本区在岗审核员批准/拒批；文本源自固定本地附件，仍以提交内容为核对对象。"""
+    att = db.get(m.MessageAttachment, attachment_id)
+    if att is None:
+        raise DomainError("附件不存在", "not_found", 404)
+    msg = db.get(m.PrivateMessage, att.message_id)
+    community = db.get(m.Community, msg.context_community_id)
+    require_moderator(db, community, actor)
+    review = db.scalar(select(m.AttachmentReview).where(
+        m.AttachmentReview.attachment_id == att.id,
+        m.AttachmentReview.community_id == community.id,
+    ).order_by(m.AttachmentReview.id.desc()))
+    if review is None or review.status != m.REVIEW_PENDING:
+        raise DomainError("该附件当前没有待审批项")
+    if not approve and not (reason or "").strip():
+        raise DomainError("拒批必须填写本区版务理由")
+    review.status = m.REVIEW_APPROVED if approve else m.REVIEW_REJECTED
+    review.decided_day = day
+    review.decided_by_id = actor.id
+    review.reason = reason
+    audit(db, day, "attachment.review", actor.id, community.id,
+          details={"attachment_id": att.id, "approve": approve, "reason": reason})
+    notify(db, msg.sender_id,
+           "attachment_approved" if approve else "attachment_rejected",
+           f"私信「{msg.subject}」附件《{att.title}》在「{community.name}」"
+           f"{'已获批准' if approve else '被拒批'}" + (f"。理由：{reason}" if reason else ""),
+           day, community.id, "message", msg.id)
+    return review
+
+
+def suspend_attachment_reviews_for_membership(db: Session, community: m.Community,
+                                              user_id: int, reason: str, day: int) -> None:
+    """成员资格被撤：仅停用其参与上下文的私信附件审批，避免旧资格继续放行附件。"""
+    msgs = db.scalars(select(m.PrivateMessage).where(
+        m.PrivateMessage.context_community_id == community.id,
+        or_(m.PrivateMessage.sender_id == user_id, m.PrivateMessage.recipient_id == user_id),
+    )).all()
+    for msg in msgs:
+        atts = db.scalars(select(m.MessageAttachment).where(
+            m.MessageAttachment.message_id == msg.id)).all()
+        for att in atts:
+            if att.status != m.PDF_ATTACHMENT_OPEN:
+                continue
+            for review in db.scalars(select(m.AttachmentReview).where(
+                m.AttachmentReview.attachment_id == att.id,
+                m.AttachmentReview.community_id == community.id,
+                m.AttachmentReview.status.in_([m.REVIEW_PENDING, m.REVIEW_APPROVED]),
+            )).all():
+                review.status = m.REVIEW_CANCELLED
+                review.decided_day = day
+                review.reason = f"成员资格撤销：{reason}"
+            audit(db, day, "attachment.suspend", None, community.id,
+                  details={"attachment_id": att.id, "reason": reason})
+
+
+def _attachment_review_status(db: Session, att: m.MessageAttachment,
+                              community_id: int) -> str:
+    review = db.scalar(select(m.AttachmentReview).where(
+        m.AttachmentReview.attachment_id == att.id,
+        m.AttachmentReview.community_id == community_id,
+    ).order_by(m.AttachmentReview.id.desc()))
+    return review.status if review else m.REVIEW_PENDING
+
+
+def _attachment_view_allowed(db: Session, att: m.MessageAttachment, viewer: m.User,
+                             community: m.Community) -> tuple[bool, str]:
+    """附件可见性实时判定：上下文社区已批准成员资格 + 本区审核已批准 + 附件未停用。"""
+    # 发送者本人也必须满足成员资格与本区审核，不额外放宽
+    if not is_approved_member(db, community.id, viewer.id):
+        return False, "你不是该社区成员，无权在原有社区权限下打开此私信附件"
+    if att.status != m.PDF_ATTACHMENT_OPEN:
+        return False, "该附件已因资格或版务原因停用"
+    if not att.is_open:
+        return False, "附件未开放"
+    status = _attachment_review_status(db, att, community.id)
+    if status != m.REVIEW_APPROVED:
+        return False, (
+            "该附件尚未在本区审核通过" if status == m.REVIEW_PENDING else
+            "该附件在本区未获批准" if status == m.REVIEW_REJECTED else
+            "该附件的本区审核已取消"
+        )
+    return True, ""
+
+
+def list_message_attachments(db: Session, msg: m.PrivateMessage, viewer: m.User) -> list[dict]:
+    community = db.get(m.Community, msg.context_community_id)
+    if not (is_approved_member(db, community.id, viewer.id)
+            and viewer.id in (msg.sender_id, msg.recipient_id)):
+        raise DomainError("只有身处该社区的私信参与者可查看附件清单", "forbidden", 403)
+    import json
+    out = []
+    for att in db.scalars(select(m.MessageAttachment).where(
+            m.MessageAttachment.message_id == msg.id
+    ).order_by(m.MessageAttachment.ordinal)).all():
+        allowed, hint = _attachment_view_allowed(db, att, viewer, community)
+        pages = json.loads(att.registered_pages_json or "[]")
+        review_status = _attachment_review_status(db, att, community.id)
+        # “开放”指清单声明开放 + 本区审核已批准 + 附件未停用；否则预览必须显示未开放且不请求
+        open_now = bool(
+            att.is_open and att.status == m.PDF_ATTACHMENT_OPEN
+            and review_status == m.REVIEW_APPROVED
+        )
+        out.append({
+            "id": att.id, "ordinal": att.ordinal, "title": att.title,
+            "open": open_now,
+            "view_allowed": allowed,
+            "review_status": review_status,
+            "hint": hint or None,
+            "registered_pages": [p for p in pages if isinstance(p, str)]
+            if allowed else [],  # 无权限时不泄露附页登记路径
+            "context_community_id": community.id,
+            "context_community_name": community.name,
+        })
+    return out
+
+
+def attachment_document(db: Session, msg: m.PrivateMessage, att: m.MessageAttachment,
+                        viewer: m.User) -> dict:
+    """返回附件正文与清单登记的站内附页；资格与审核实时判定，不合格一律 403。"""
+    community = db.get(m.Community, msg.context_community_id)
+    allowed, hint = _attachment_view_allowed(db, att, viewer, community)
+    if not allowed:
+        raise DomainError(hint, "forbidden", 403)
+    import json
+    return {
+        "html": att.body_html,
+        "registered_pages": json.loads(att.registered_pages_json or "[]"),
+        "title": att.title,
+        "context_community_id": community.id,
+        "context_community_name": community.name,
+    }

@@ -1,0 +1,1 @@
+{"delay_ms": {"/sample/one.json": 200, "/sample/two.json": 25}, "source": "fixture lab.json delays mapped under /sample/"}

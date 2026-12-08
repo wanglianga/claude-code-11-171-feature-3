@@ -9,12 +9,14 @@ import SearchPage from './pages/SearchPage'
 import NotificationsPage from './pages/NotificationsPage'
 import ReadEventsPage from './pages/ReadEventsPage'
 import AuditPage from './pages/AuditPage'
+import MessageAttachmentsPage, { MyMessagesPage } from './pages/MessageAttachmentsPage'
 
 const NAV: { key: Route['name']; label: string }[] = [
   { key: 'communities', label: '社区' },
   { key: 'my-posts', label: '我的共享稿' },
   { key: 'search', label: '全文搜索' },
   { key: 'notifications', label: '通知' },
+  { key: 'messages', label: '私信附件' },
   { key: 'read-events', label: '我的读取记录' },
   { key: 'audit', label: '全局审计' },
 ]
@@ -64,6 +66,8 @@ export default function App() {
         {route.name === 'search' && <SearchPage />}
         {route.name === 'notifications' && <NotificationsPage />}
         {route.name === 'read-events' && <ReadEventsPage />}
+        {route.name === 'messages' && <MyMessagesPage onOpen={(id) => go({ name: 'message', id })} />}
+        {route.name === 'message' && <MessageAttachmentsPage messageId={route.id} />}
         {route.name === 'audit' && user.is_platform_admin && <AuditPage />}
       </main>
     </>
